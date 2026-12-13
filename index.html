@@ -3,274 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Water Monitoring Buoy</title>
-<meta name="description" content="Live pH, temperature and turbidity from a water monitoring buoy — a student science project.">
+<title>Water monitoring buoys</title>
+<meta name="description" content="Live pH, temperature and turbidity from the buoys of a student water-quality project.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700..800&display=swap">
 <style>
-:root{--bg:#f3f6f7;--card:#fff;--ink:#17292e;--mut:#5b6f75;--line:#d9e2e4;--ok:#0b7a5c;--warn:#95590a;--err:#b3261e;--ac:#0b6b7a;--on:#fff;--s:#2a78d6}
-@media(prefers-color-scheme:dark){:root{--bg:#10191c;--card:#19262a;--ink:#e6eff1;--mut:#9cb0b6;--line:#2c3d42;--ok:#4fcfa4;--warn:#edb35c;--err:#ff8f85;--ac:#5cc8d8;--on:#08262b;--s:#3987e5}}
+:root{--mist:#EEF3F2;--surface:#FBFDFC;--ink:#10272B;--ink-2:#4A6267;--line:#CFDCDA;--water:#1F6F8B;--alert:#B42318;
+--ph:linear-gradient(90deg,#D7263D 0%,#F46036 15%,#F2C14E 30%,#9BC53D 43%,#2E933C 50%,#1B998B 60%,#2E5EAA 76%,#5B2A86 100%)}
+@media(prefers-color-scheme:dark){:root{--mist:#0D1B1E;--surface:#13262A;--ink:#E2EDEB;--ink-2:#9DB3B6;--line:#284047;--water:#5EB3CF;--alert:#FF8A7A}}
 *{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,sans-serif}
-main{max-width:720px;margin:0 auto;padding:24px 16px 40px}a{color:var(--ac)}
-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px}
-h1{font-size:1.45rem;margin:0}#st{color:var(--mut);font-size:.9rem}#st.on{color:var(--ok)}#st.off{color:var(--err)}
-.who{display:flex;gap:8px;align-items:center;font-size:.88rem;color:var(--mut)}
-.badge{font-size:.78rem;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line)}.badge.admin{background:var(--ac);color:var(--on);border-color:var(--ac)}
-.intro{color:var(--mut);font-size:.92rem;margin:6px 0 16px}
-.demo{background:#fff4dc;color:#5c3b00;border:1px solid #e9c77a;border-radius:10px;padding:10px 14px;font-size:.9rem;margin-bottom:12px}
-@media(prefers-color-scheme:dark){.demo{background:#3a2c0c;color:#f6dca0;border-color:#6d5520}}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:340px){.grid{grid-template-columns:1fr}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
-.card h2{margin:0;font-size:.95rem;font-weight:600;color:var(--mut)}
-.val{font-size:2.1rem;font-weight:650;margin:4px 0;font-variant-numeric:tabular-nums}.val small{font-size:1rem;font-weight:400;color:var(--mut)}
-.val.none{font-size:1.2rem;min-height:2.6rem;display:flex;align-items:center;color:var(--mut)}
-.src{font-size:.82rem;color:var(--mut)}.src.sim{color:var(--warn)}.stale .val{opacity:.4}
-.lv{display:inline-block;font-size:.85rem;font-weight:600}.l0{color:var(--ok)}.l2{color:var(--err)}.lx{color:var(--mut);font-weight:400}
-#sum{margin-bottom:12px;padding:12px 16px}#sum b{font-size:1.05rem}#sum div{font-size:.88rem;color:var(--mut)}
-.box{margin-top:12px}.box>h2{font-size:1rem;font-weight:600;color:var(--ink);margin:0 0 4px}
-.note{color:var(--mut);font-size:.85rem;margin:8px 0}.msg{font-size:.9rem;margin:8px 0}.msg.ok{color:var(--ok)}.msg.bad{color:var(--err)}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-button,select,input{font:inherit;font-size:.9rem;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
-button{cursor:pointer}button.p{background:var(--ac);color:var(--on);border-color:var(--ac)}button.link{border:0;background:none;color:var(--ac);padding:4px;text-decoration:underline}
-:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
-#ch{position:relative;margin:8px 0}#ch svg{display:block;width:100%;height:230px;touch-action:pan-y}
-#ch text{fill:var(--mut);font-size:12px}
-#tip{position:absolute;top:0;pointer-events:none;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 8px;font-size:.82rem;white-space:nowrap}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.85rem;font-variant-numeric:tabular-nums}
-th,td{text-align:right;padding:5px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--mut);font-weight:600}
-th:first-child,td:first-child{text-align:left}
-dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:.88rem;margin:8px 0}dt{font-weight:600}dd{margin:0;color:var(--mut)}
-/* login */
-#login{max-width:360px;margin:12vh auto 0}#login h1{margin-bottom:4px}#login label{display:block;font-weight:600;font-size:.9rem;margin:14px 0 4px}
-#login input,#login select{width:100%;padding:10px}#login button{width:100%;margin-top:18px;padding:11px}
-/* settings */
-.set{display:grid;grid-template-columns:1fr auto auto;gap:8px 10px;align-items:center;font-size:.9rem;margin:10px 0}
-.set input{width:6.5em;text-align:right}.set .h{font-size:.8rem;color:var(--mut);font-weight:600}
-.set label{font-weight:600}
-footer{margin-top:20px;font-size:.8rem;color:var(--mut)}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--mist);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
+.panel{width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 28px 28px;overflow:hidden}
+.ribbon{height:10px;margin:0 -28px 28px;background:var(--ph)}
+h1{font:800 2.3rem/1.1 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;letter-spacing:-.03em;margin:0}
+p{margin:12px 0 0;color:var(--ink-2)}
+.btn{display:inline-block;margin-top:22px;padding:12px 18px;border-radius:6px;background:var(--water);color:#fff;font-weight:700;text-decoration:none}
+.btn:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.state{display:flex;align-items:center;gap:10px;margin-top:22px;font-weight:700}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink-2)}
+.off .dot{border-color:var(--alert)}.off{color:var(--alert)}
+@media(prefers-reduced-motion:no-preference){.wait .dot{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.25}}}
+small{display:block;margin-top:18px;color:var(--ink-2);font-size:.85rem}
 </style>
 </head>
 <body>
-
-<main id="login" hidden>
-<h1>Water Monitoring Buoy</h1>
-<p class="intro">Sign in to view the buoy's live data.</p>
-<form id="lf">
-<label for="lu">Account</label>
-<select id="lu"><option value="guest">guest — view data</option><option value="admin">admin — view data and change settings</option></select>
-<label for="lp">Password</label>
-<input id="lp" type="password" autocomplete="current-password" required>
-<p class="msg bad" id="le" role="alert"></p>
-<button class="p">Sign in</button>
-</form>
+<main class="panel">
+  <div class="ribbon" aria-hidden="true"></div>
+  <h1>Water monitoring<br>buoys</h1>
+  <p>pH, temperature and turbidity from buoys floating on the water. A student science project.</p>
+  <div class="state wait" id="st" role="status"><span class="dot" aria-hidden="true"></span><span id="msg">Finding the buoy server…</span></div>
+  <a class="btn" id="go" href="#" hidden>Open the dashboard</a>
+  <p id="why" hidden>The buoy server runs on the team's laptop and is only on during demonstrations. Try again later, or ask the team when the next demonstration starts.</p>
+  <small id="since"></small>
 </main>
-
-<main id="app" hidden>
-<header><h1>Water Monitoring Buoy</h1>
-<div class="who"><span id="st" role="status">Loading…</span><span class="badge" id="role"></span><button class="link" id="out">Sign out</button></div></header>
-<p class="intro">The buoy floats on the water, measures pH, temperature and turbidity, and sends the data to the Internet. This page refreshes every minute.</p>
-<div class="demo" id="demo" hidden>This page is showing <b>sample data</b> for a preview. These are not real measurements.</div>
-<section class="card" id="sum" hidden><b id="sl"></b><div id="sd"></div></section>
-<div class="grid" id="g"></div>
-
-<section class="card box" id="adm" hidden><h2>Settings (admin)</h2>
-<p class="note">Values outside the safe range are shown as <b>Alert</b> on this page and turn on the buoy's alarm output. The buoy picks up new settings the next time it sends data.</p>
-<form id="sf">
-<div class="set">
-<span></span><span class="h">Min</span><span class="h">Max</span>
-<label for="s_phmin">pH</label><input id="s_phmin" type="number" step="0.1" min="0" max="14" required><input id="s_phmax" type="number" step="0.1" min="0" max="14" required aria-label="pH max">
-<label for="s_tmin">Temperature (°C)</label><input id="s_tmin" type="number" step="0.5" min="0" max="50" required><input id="s_tmax" type="number" step="0.5" min="0" max="50" required aria-label="Temperature max">
-<label for="s_ntu">Turbidity (NTU)</label><span class="note">—</span><input id="s_ntu" type="number" step="1" min="1" max="3000" required>
-<label for="s_int">Send data every (minutes)</label><span></span><input id="s_int" type="number" step="1" min="1" max="60" required>
-<label for="s_al">Alarm output</label><span></span><select id="s_al"><option value="1">On</option><option value="0">Off</option></select>
-</div>
-<div class="row"><button class="p">Save settings</button><button type="button" id="sdef">Reset to defaults</button></div>
-<p class="msg" id="sm" role="status"></p>
-</form>
-</section>
-
-<section class="card box"><h2>History</h2>
-<div class="row"><select id="m" aria-label="Measurement"></select>
-<select id="r" aria-label="Time range"><option value="86400" selected>Last 24 hours</option><option value="259200">Last 3 days</option><option value="604800">Last 7 days</option></select></div>
-<div class="note" id="ct"></div>
-<div id="ch"><svg role="img" aria-label="History chart"></svg><div id="tip" hidden></div></div>
-<div class="tw"><table><thead><tr><th>Time</th><th>pH</th><th>Temp (°C)</th><th>Turbidity (NTU)</th><th>Oxygen (mg/L)</th></tr></thead><tbody id="tb"></tbody></table></div>
-<div class="row"><button id="csv">Download CSV (7 days)</button></div>
-</section>
-
-<section class="card box"><h2>How to read the data</h2>
-<dl>
-<dt>pH</dt><dd>How acidic or alkaline the water is. Vietnam's surface water standard QCVN 08:2023/BTNMT (level A) asks for pH 6.5–8.5.</dd>
-<dt>Temperature</dt><dd>Affects how much oxygen the water can hold and how well fish and plants live.</dd>
-<dt>Turbidity</dt><dd>How cloudy the water is, in NTU. More floating particles means higher turbidity.</dd>
-<dt>Dissolved oxygen</dt><dd>The buoy has no oxygen sensor yet. The value shown is <b>simulated</b>: the most oxygen water can hold at the measured temperature.</dd>
-</dl>
-<p class="note" id="thr"></p>
-</section>
-<footer>Student science project. Data stored on ThingSpeak.</footer>
-</main>
-
 <script>
 (function(){
-/* ===== Configuration (fill in after creating the two ThingSpeak channels) ===== */
-var DATA_CHANNEL = '';       // channel with the buoy's measurements (Public)
-var CONFIG_CHANNEL = '';     // channel holding the settings (Public)
-var CONFIG_WRITE_KEY = '';   // Write API Key of the CONFIG channel (never the data channel's key)
-/* Sign-in is a simple screen for a school project, not real security:
-   anyone who reads this page's source can see the passwords and the key above. */
-var USERS = {guest:'1', admin:'1'};
-/* ============================================================================= */
-
-var DEMO = !DATA_CHANNEL || /[?&]demo=1/.test(location.search);
-var DEF = {phmin:6.5, phmax:8.5, tmin:20, tmax:32, ntu:100, interval:5, alarm:1};
-var CF = ['phmin','phmax','tmin','tmax','ntu','interval','alarm']; // config field1..7
-var cfg = Object.assign({}, DEF), cfgAt = null;
-var P = [ // key, name, unit, decimals, ThingSpeak field
-  ['ph','pH','',2,'field1'],['temperature','Temperature','°C',1,'field2'],
-  ['turbidity','Turbidity','NTU',0,'field3'],['do','Dissolved oxygen','mg/L',2,'field4']];
-var OLD = 3; // no new data for 3 send intervals: treat as offline
-var rows = []; // [seconds, pH, temperature, turbidity, oxygen]
-var role = sessionStorage.getItem('buoy_role');
-
-function $(i){return document.getElementById(i)}
-function el(t,x,p){var e=document.createElement(t);if(x!=null)e.textContent=x;if(p)p.appendChild(e);return e}
-function fmt(k,v,d){return v==null?'–':k==='turbidity'&&v>=3000?'≥ 3000':v.toFixed(d)}
-function two(n){return(n<10?'0':'')+n}
-function clock(t,day){var x=new Date(t*1000),h=two(x.getHours())+':'+two(x.getMinutes());return day?two(x.getDate())+'/'+two(x.getMonth()+1)+' '+h:h}
-function age(s){return s<60?s+' s':s<3600?Math.floor(s/60)+' min':s<86400?Math.floor(s/3600)+' h':Math.floor(s/86400)+' days'}
-function num(x){if(x==null||x==='')return null;var v=parseFloat(x);return isFinite(v)?v:null}
-
-/* ----- Sign in ----- */
-function enter(){
-  $('login').hidden=!!role;$('app').hidden=!role;if(!role){$('lp').focus();return}
-  $('role').textContent=role;$('role').className='badge'+(role==='admin'?' admin':'');$('adm').hidden=role!=='admin';
-  if(!started)start()}
-$('lf').onsubmit=function(e){e.preventDefault();var u=$('lu').value;
-  if(USERS[u]!==$('lp').value){$('le').textContent='Wrong password.';return}
-  role=u;sessionStorage.setItem('buoy_role',u);$('lp').value='';$('le').textContent='';enter()};
-$('out').onclick=function(){sessionStorage.removeItem('buoy_role');role=null;enter()};
-
-/* ----- Thresholds ----- */
-function level(k,v){if(v==null)return null;
-  if(k==='ph')return v<cfg.phmin?[2,'Too acidic']:v>cfg.phmax?[2,'Too alkaline']:[0,'Normal'];
-  if(k==='temperature')return v<cfg.tmin?[2,'Too cold']:v>cfg.tmax?[2,'Too hot']:[0,'Normal'];
-  if(k==='turbidity')return v>cfg.ntu?[2,'Too cloudy']:[0,'Clear enough'];
-  return null} // oxygen is simulated: not judged
-function showThr(){$('thr').textContent='Current safe ranges: pH '+cfg.phmin+'–'+cfg.phmax+', temperature '+cfg.tmin+'–'+cfg.tmax+' °C, turbidity up to '+cfg.ntu+' NTU. The buoy sends data every '+cfg.interval+' min.'+(cfgAt?' Settings last changed '+clock(cfgAt,true)+'.':'')}
-function fillForm(c){$('s_phmin').value=c.phmin;$('s_phmax').value=c.phmax;$('s_tmin').value=c.tmin;$('s_tmax').value=c.tmax;$('s_ntu').value=c.ntu;$('s_int').value=c.interval;$('s_al').value=String(c.alarm)}
-function loadCfg(){
-  if(DEMO){try{var s=JSON.parse(localStorage.getItem('buoy_demo_cfg')||'null');if(s)cfg=Object.assign({},DEF,s)}catch(e){}return Promise.resolve()}
-  if(!CONFIG_CHANNEL)return Promise.resolve();
-  return fetch('https://api.thingspeak.com/channels/'+encodeURIComponent(CONFIG_CHANNEL)+'/feeds/last.json',{cache:'no-store'})
-    .then(function(r){return r.ok?r.json():null}).then(function(d){if(!d||d===-1||!d.created_at)return;
-      var c=Object.assign({},DEF);CF.forEach(function(k,i){var v=num(d['field'+(i+1)]);if(v!=null)c[k]=v});cfg=c;cfgAt=Math.floor(Date.parse(d.created_at)/1000)}).catch(function(){})}
-$('sf').onsubmit=function(e){e.preventDefault();var m=$('sm');
-  var c={phmin:+$('s_phmin').value,phmax:+$('s_phmax').value,tmin:+$('s_tmin').value,tmax:+$('s_tmax').value,ntu:+$('s_ntu').value,interval:Math.round(+$('s_int').value),alarm:+$('s_al').value};
-  if(!(c.phmin<c.phmax)){m.className='msg bad';m.textContent='pH min must be lower than pH max.';return}
-  if(!(c.tmin<c.tmax)){m.className='msg bad';m.textContent='Temperature min must be lower than max.';return}
-  m.className='msg';m.textContent='Saving…';
-  if(DEMO){localStorage.setItem('buoy_demo_cfg',JSON.stringify(c));cfg=c;cfgAt=Math.floor(Date.now()/1000);m.className='msg ok';m.textContent='Saved (sample mode: stored in this browser only).';refresh();return}
-  if(!CONFIG_CHANNEL||!CONFIG_WRITE_KEY){m.className='msg bad';m.textContent='The config channel is not set up in this page yet.';return}
-  var b=new URLSearchParams({api_key:CONFIG_WRITE_KEY});CF.forEach(function(k,i){b.append('field'+(i+1),c[k])});
-  fetch('https://api.thingspeak.com/update',{method:'POST',body:b}).then(function(r){return r.text()}).then(function(t){
-    if(t.trim()==='0'){m.className='msg bad';m.textContent='Not saved: ThingSpeak accepts one change every 15 seconds. Wait a moment and try again.';return}
-    cfg=c;cfgAt=Math.floor(Date.now()/1000);m.className='msg ok';m.textContent='Saved. The buoy will use the new settings within '+c.interval+' min.';refresh()})
-  .catch(function(){m.className='msg bad';m.textContent='Could not reach ThingSpeak. Check the Internet connection and try again.'})};
-$('sdef').onclick=function(){fillForm(DEF);$('sm').className='msg';$('sm').textContent='Defaults filled in. Press Save to apply.'};
-
-/* ----- Data ----- */
-function loadData(){
-  if(DEMO)return Promise.resolve(demo());
-  return fetch('https://api.thingspeak.com/channels/'+encodeURIComponent(DATA_CHANNEL)+'/feeds.json?days=7&results=8000',{cache:'no-store'})
-    .then(function(r){if(!r.ok)throw r.status;return r.json()}).then(function(d){
-      return(d.feeds||[]).map(function(f){return[Math.floor(Date.parse(f.created_at)/1000)].concat(P.map(function(p){return num(f[p[4]])}))})})}
-function demo(){var out=[],now=Math.floor(Date.now()/1000/300)*300;
-  for(var t=now-7*86400;t<=now;t+=300){var x=new Date(t*1000),h=x.getHours()+x.getMinutes()/60,d=(t-now)/86400;
-    var temp=27+2.5*Math.sin((h-9)/24*2*Math.PI)+.3*Math.sin(t/977);
-    var rain=d>-3.2&&d<-2.6?600*Math.exp(-Math.pow((d+2.9)/.12,2)):0;
-    var ntu=35+8*Math.sin(t/5000)+rain,ph=7.3+.25*Math.sin((h-14)/24*2*Math.PI)-(rain>200?.9:0);
-    var ox=14.652-.41022*temp+.007991*temp*temp-.000077774*temp*temp*temp;
-    out.push([t,+ph.toFixed(2),+temp.toFixed(2),Math.round(ntu),+ox.toFixed(2)])}
-  return out}
-
-/* ----- Latest values ----- */
-function latest(i){for(var n=rows.length-1;n>=0;n--)if(rows[n][i]!=null)return[rows[n][0],rows[n][i]];return null}
-function show(){
-  var last=rows.length?rows[rows.length-1][0]:0,a=Math.round(Date.now()/1000-last),lim=Math.max(15,cfg.interval*OLD)*60,on=rows.length&&a<lim;
-  var st=$('st');st.className=on?'on':'off';
-  st.textContent=!rows.length?'No data yet':on?'Updated '+age(Math.max(0,a))+' ago':'Offline, last data '+age(a)+' ago';
-  $('g').className=on?'grid':'grid stale';
-  var w=-1,bad=[],miss=[];
-  P.forEach(function(p,i){var k=p[0],x=latest(i+1),v=x&&last-x[0]<lim?x[1]:null,e=$('v_'+k),q=$('q_'+k);
-    if(v==null){e.className='val none';e.textContent='No reading';q.className='lv lx';q.textContent='';if(k!=='do')miss.push(k==='ph'?'pH':p[1].toLowerCase());return}
-    e.className='val';e.textContent=fmt(k,v,p[3]);if(p[2])el('small',' '+p[2],e);
-    var l=level(k,v);if(!l){q.className='lv lx';q.textContent='';return}
-    q.className='lv l'+l[0];q.textContent=(l[0]?'✕ ':'✓ ')+l[1];w=Math.max(w,l[0]);if(l[0])bad.push((k==='ph'?'pH':p[1])+': '+l[1].toLowerCase())});
-  $('sum').hidden=!rows.length;var e=$('sl');
-  if(!on){e.className='lx';e.textContent='Status unknown';$('sd').textContent='The buoy is offline; the values below are old.';return}
-  if(w<0){e.className='lx';e.textContent='Not enough data to judge'}else{e.className='l'+w;e.textContent=w?'✕ Alert':'✓ Water is normal'}
-  var t=bad.length?bad.join('; ')+'. ':'';if(miss.length)t+='No reading for '+miss.join(', ')+'. ';
-  $('sd').textContent=t+'Judged on pH, temperature and turbidity (oxygen is simulated, so it is not judged).'}
-
-/* ----- Chart and table ----- */
-var NS='http://www.w3.org/2000/svg',pts=[],geo=null;
-function sv(p,t,a,x){var e=document.createElementNS(NS,t);for(var k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;p.appendChild(e);return e}
-function nice(s){var p=Math.pow(10,Math.floor(Math.log10(s))),f=s/p;return(f<=1?1:f<=2?2:f<=5?5:10)*p}
-function draw(){
-  var i=$('m').selectedIndex,p=P[i],R=+$('r').value,now=Math.floor(Date.now()/1000),t0=now-R;
-  var rr=rows.filter(function(x){return x[0]>=t0});
-  var tb=$('tb');tb.textContent='';rr.slice(-10).reverse().forEach(function(x){var tr=el('tr',null,tb);el('td',clock(x[0],true),tr);P.forEach(function(q,k){el('td',fmt(q[0],x[k+1],q[3]),tr)})});
-  if(!rr.length){var td=el('td','No records in this time range.',el('tr',null,tb));td.colSpan=5}
-  $('ct').textContent=p[1]+(p[2]?' ('+p[2]+')':'')+(p[0]==='do'?' — simulated':'');
-  var B=Math.max(300,R/300),b={},ord=[];
-  rr.forEach(function(x){var v=x[i+1];if(v==null)return;var k=Math.floor(x[0]/B);if(!b[k]){b[k]=[0,0,0];ord.push(k)}b[k][0]+=x[0];b[k][1]+=v;b[k][2]++});
-  pts=ord.map(function(k){var q=b[k];return[q[0]/q[2],q[1]/q[2]]});
-  var s=$('ch').querySelector('svg'),W=$('ch').clientWidth||600,H=230,L=48,Rr=12,Tp=10,Bt=24;
-  s.textContent='';s.setAttribute('viewBox','0 0 '+W+' '+H);$('tip').hidden=true;geo=null;
-  if(!pts.length){sv(s,'text',{x:W/2,y:H/2,'text-anchor':'middle'},'No data');return}
-  var lo=Infinity,hi=-Infinity;pts.forEach(function(q){lo=Math.min(lo,q[1]);hi=Math.max(hi,q[1])});
-  var band={ph:[cfg.phmin,cfg.phmax],temperature:[cfg.tmin,cfg.tmax],turbidity:[null,cfg.ntu]}[p[0]];
-  var span={ph:.4,temperature:2,turbidity:20,'do':.4}[p[0]],mid=(lo+hi)/2;if(hi-lo<span){lo=mid-span/2;hi=mid+span/2}
-  var st=nice((hi-lo)/3);lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;if(p[0]==='turbidity'&&lo<0)lo=0;
-  function X(t){return L+(t-t0)/R*(W-L-Rr)}function Y(v){return Tp+(hi-v)/(hi-lo)*(H-Tp-Bt)}
-  var dec=Math.max(0,-Math.floor(Math.log10(st)+1e-9));
-  for(var y=lo;y<=hi+st/2;y+=st){sv(s,'line',{x1:L,x2:W-Rr,y1:Y(y),y2:Y(y),stroke:'var(--line)','stroke-width':1});sv(s,'text',{x:L-8,y:Y(y)+4,'text-anchor':'end'},y.toFixed(dec))}
-  if(band)band.forEach(function(v){if(v!=null&&v>lo&&v<hi)sv(s,'line',{x1:L,x2:W-Rr,y1:Y(v),y2:Y(v),stroke:'var(--err)','stroke-width':1,'stroke-dasharray':'5 4'})});
-  for(var k=0;k<=3;k++){var t=t0+R*k/3;sv(s,'text',{x:X(t),y:H-6,'text-anchor':k===0?'start':k===3?'end':'middle'},R>86400?clock(t,true).slice(0,5):clock(t))}
-  var gap=Math.max(1800,B*2.5,cfg.interval*60*2.5),path='',solo=[];
-  pts.forEach(function(q,n){var a=n&&q[0]-pts[n-1][0]<=gap,z=n+1<pts.length&&pts[n+1][0]-q[0]<=gap;path+=(a?'L':'M')+X(q[0]).toFixed(1)+' '+Y(q[1]).toFixed(1);if(!a&&!z)solo.push(q)});
-  sv(s,'path',{d:path,fill:'none',stroke:'var(--s)','stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'});
-  solo.forEach(function(q){sv(s,'circle',{cx:X(q[0]),cy:Y(q[1]),r:3,fill:'var(--s)'})});
-  var cl=sv(s,'line',{y1:Tp,y2:H-Bt,stroke:'var(--mut)','stroke-width':1,visibility:'hidden'}),cd=sv(s,'circle',{r:4.5,fill:'var(--s)',stroke:'var(--card)','stroke-width':2,visibility:'hidden'});
-  geo={X:X,Y:Y,W:W,cl:cl,cd:cd,p:p}}
-function hover(e){if(!geo)return;var r=$('ch').getBoundingClientRect(),x=e.clientX-r.left,best=pts[0];
-  pts.forEach(function(q){if(Math.abs(geo.X(q[0])-x)<Math.abs(geo.X(best[0])-x))best=q});
-  var bx=geo.X(best[0]),t=$('tip');geo.cl.setAttribute('x1',bx);geo.cl.setAttribute('x2',bx);geo.cl.setAttribute('visibility','visible');
-  geo.cd.setAttribute('cx',bx);geo.cd.setAttribute('cy',geo.Y(best[1]));geo.cd.setAttribute('visibility','visible');
-  t.textContent='';el('b',fmt(geo.p[0],best[1],geo.p[3])+(geo.p[2]?' '+geo.p[2]:''),t);el('span',' '+clock(best[0],true),t);t.hidden=false;
-  t.style.left=Math.max(0,Math.min(bx+10,geo.W-t.offsetWidth))+'px'}
-function out(){if(geo){geo.cl.setAttribute('visibility','hidden');geo.cd.setAttribute('visibility','hidden')}$('tip').hidden=true}
-
-$('csv').onclick=function(){
-  var t='time,ph,temperature_C,turbidity_NTU,oxygen_mg_L_simulated\n'+rows.map(function(x){return[new Date(x[0]*1000).toISOString()].concat(x.slice(1).map(function(v){return v==null?'':v})).join(',')}).join('\n');
-  var a=el('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='buoy-data.csv';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},1000)};
-
-/* ----- Start ----- */
-var started=false;
-function refresh(){show();draw();showThr()}
-function tick(){Promise.all([loadData(),loadCfg()]).then(function(r){rows=r[0];refresh()})
-  .catch(function(){var s=$('st');s.className='off';s.textContent='Could not load data, retrying in 1 min'})}
-function start(){started=true;
-  P.forEach(function(p){var c=el('section',null,$('g'));c.className='card';el('h2',p[1],c);
-    var v=el('div','–',c);v.className='val';v.id='v_'+p[0];var q=el('div','',c);q.id='q_'+p[0];
-    var s=el('div',p[0]==='do'?'Simulated':'',c);s.className='src'+(p[0]==='do'?' sim':'');
-    el('option',p[1],$('m')).value=p[0]});
-  $('ch').addEventListener('pointermove',hover);$('ch').addEventListener('pointerdown',hover);$('ch').addEventListener('pointerleave',out);
-  $('m').onchange=$('r').onchange=draw;window.addEventListener('resize',draw);
-  $('demo').hidden=!DEMO;
-  loadCfg().then(function(){fillForm(cfg)});
-  tick();setInterval(function(){if(!document.hidden)tick()},60000);
-  document.addEventListener('visibilitychange',function(){if(!document.hidden)tick()})}
-enter();
+  var st=document.getElementById('st'),msg=document.getElementById('msg'),go=document.getElementById('go');
+  function offline(){st.className='state off';msg.textContent='The buoy server is off right now';document.getElementById('why').hidden=false}
+  function timeout(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal}
+  fetch('server.json?t='+Date.now(),{cache:'no-store',signal:timeout(8000)}).then(function(r){return r.json()}).then(function(d){
+    if(!d||!d.url)return offline();
+    return fetch(d.url+'/api/ping',{cache:'no-store',signal:timeout(8000)}).then(function(r){
+      if(!r.ok)throw 0;
+      st.className='state';msg.textContent='The buoy server is on. Opening the dashboard…';
+      go.href=d.url+'/';go.hidden=false;
+      if(d.since)document.getElementById('since').textContent='On since '+new Date(d.since).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.';
+      setTimeout(function(){location.href=d.url+'/'},1200);
+    });
+  }).catch(offline);
 })();
 </script>
 </body>
