@@ -42,15 +42,26 @@ small{display:block;margin-top:18px;color:var(--ink-2);font-size:.85rem}
   var st=document.getElementById('st'),msg=document.getElementById('msg'),go=document.getElementById('go');
   function offline(){st.className='state off';msg.textContent='The buoy server is off right now';document.getElementById('why').hidden=false}
   function timeout(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal}
+  // server.json gives today's address; the tunnel name is new each time, so DNS may need a little while: retry ~45 s
   fetch('server.json?t='+Date.now(),{cache:'no-store',signal:timeout(8000)}).then(function(r){return r.json()}).then(function(d){
     if(!d||!d.url)return offline();
-    return fetch(d.url+'/api/ping',{cache:'no-store',signal:timeout(8000)}).then(function(r){
-      if(!r.ok)throw 0;
-      st.className='state';msg.textContent='The buoy server is on. Opening the dashboard…';
-      go.href=d.url+'/';go.hidden=false;
-      if(d.since)document.getElementById('since').textContent='On since '+new Date(d.since).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.';
-      setTimeout(function(){location.href=d.url+'/'},1200);
-    });
+    if(d.since)document.getElementById('since').textContent='On since '+new Date(d.since).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.';
+    var tries=0;
+    (function ping(){
+      tries++;
+      fetch(d.url+'/api/ping',{cache:'no-store',signal:timeout(8000)}).then(function(r){
+        if(!r.ok)throw 0;
+        st.className='state';msg.textContent='The buoy server is on. Opening the dashboard…';
+        go.href=d.url+'/';go.hidden=false;
+        setTimeout(function(){location.href=d.url+'/'},1200);
+      }).catch(function(){
+        if(tries<6){msg.textContent='The buoy server is on. Connecting… ('+tries+'/6)';setTimeout(ping,4000);return}
+        st.className='state off';msg.textContent='The buoy server is on, but this network cannot reach it yet';
+        go.href=d.url+'/';go.textContent='Try opening the dashboard';go.hidden=false;
+        var w=document.getElementById('why');w.hidden=false;
+        w.textContent='Some networks block the address the server uses today. Try again in a minute, use mobile data, or switch the device to the DNS server 1.1.1.1.';
+      });
+    })();
   }).catch(offline);
 })();
 </script>
