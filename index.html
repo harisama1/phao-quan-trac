@@ -42,14 +42,15 @@ small{display:block;margin-top:18px;color:var(--ink-2);font-size:.85rem}
   var st=document.getElementById('st'),msg=document.getElementById('msg'),go=document.getElementById('go');
   function offline(){st.className='state off';msg.textContent='The buoy server is off right now';document.getElementById('why').hidden=false}
   function timeout(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal}
-  // server.json gives today's address; the tunnel name is new each time, so DNS may need a little while: retry ~45 s
+  // server.json gives today's address; a new tunnel name may need a little while in DNS: retry ~45 s.
+  // ngrok free shows a warning page to plain requests: the header skips it (the server allows it in CORS)
   fetch('server.json?t='+Date.now(),{cache:'no-store',signal:timeout(8000)}).then(function(r){return r.json()}).then(function(d){
     if(!d||!d.url)return offline();
     if(d.since)document.getElementById('since').textContent='On since '+new Date(d.since).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.';
     var tries=0;
     (function ping(){
       tries++;
-      fetch(d.url+'/api/ping',{cache:'no-store',signal:timeout(8000)}).then(function(r){
+      fetch(d.url+'/api/ping',{cache:'no-store',signal:timeout(8000),headers:/\.ngrok/.test(d.url)?{'ngrok-skip-browser-warning':'1'}:{}}).then(function(r){
         if(!r.ok)throw 0;
         st.className='state';msg.textContent='The buoy server is on. Opening the dashboard…';
         go.href=d.url+'/';go.hidden=false;
