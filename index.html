@@ -7,64 +7,48 @@
 <meta name="description" content="Live pH, temperature and turbidity from the buoys of a student water-quality project.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700..800&display=swap">
-<style>
-:root{--mist:#EEF3F2;--surface:#FBFDFC;--ink:#10272B;--ink-2:#4A6267;--line:#CFDCDA;--water:#1F6F8B;--alert:#B42318;
---ph:linear-gradient(90deg,#D7263D 0%,#F46036 15%,#F2C14E 30%,#9BC53D 43%,#2E933C 50%,#1B998B 60%,#2E5EAA 76%,#5B2A86 100%)}
-@media(prefers-color-scheme:dark){:root{--mist:#0D1B1E;--surface:#13262A;--ink:#E2EDEB;--ink-2:#9DB3B6;--line:#284047;--water:#5EB3CF;--alert:#FF8A7A}}
-*{box-sizing:border-box}[hidden]{display:none!important}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:var(--mist);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif}
-.panel{width:min(440px,100%);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:0 28px 28px;overflow:hidden}
-.ribbon{height:10px;margin:0 -28px 28px;background:var(--ph)}
-h1{font:800 2.3rem/1.1 "Bricolage Grotesque","Segoe UI",system-ui,sans-serif;letter-spacing:-.03em;margin:0}
-p{margin:12px 0 0;color:var(--ink-2)}
-.btn{display:inline-block;margin-top:22px;padding:12px 18px;border-radius:6px;background:var(--water);color:#fff;font-weight:700;text-decoration:none}
-.btn:focus-visible{outline:3px solid var(--water);outline-offset:2px}
-.state{display:flex;align-items:center;gap:10px;margin-top:22px;font-weight:700}
-.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink-2)}
-.off .dot{border-color:var(--alert)}.off{color:var(--alert)}
-@media(prefers-reduced-motion:no-preference){.wait .dot{animation:p 1.2s ease-in-out infinite}@keyframes p{50%{opacity:.25}}}
-small{display:block;margin-top:18px;color:var(--ink-2);font-size:.85rem}
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
+<link rel="stylesheet" href="app.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='14' r='7' fill='%231F6F8B'/%3E%3Cpath d='M2 22q4-3 7 0t7 0 7 0 7 0' stroke='%2310272B' stroke-width='2.5' fill='none'/%3E%3C/svg%3E">
 </head>
 <body>
-<main class="panel">
-  <div class="ribbon" aria-hidden="true"></div>
-  <h1>Water monitoring<br>buoys</h1>
-  <p>pH, temperature and turbidity from buoys floating on the water. A student science project.</p>
-  <div class="state wait" id="st" role="status"><span class="dot" aria-hidden="true"></span><span id="msg">Finding the buoy server…</span></div>
-  <a class="btn" id="go" href="#" hidden>Open the dashboard</a>
-  <p id="why" hidden>The buoy server runs on the team's laptop and is only on during demonstrations. Try again later, or ask the team when the next demonstration starts.</p>
-  <small id="since"></small>
+<noscript>This page needs JavaScript turned on.</noscript>
+
+<!-- Sign in -->
+<main id="login" class="login" hidden>
+  <div class="login-panel">
+    <div class="ph-ribbon" aria-hidden="true"></div>
+    <h1 class="brand">Water monitoring<br>buoys</h1>
+    <p class="lede">pH, temperature and turbidity from buoys floating on the water. Sign in to see them.</p>
+    <p class="wait" id="lg-wait" role="status" aria-live="polite" hidden></p>
+    <form id="login-form" novalidate>
+      <label for="lg-user">Account</label>
+      <input id="lg-user" name="user" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+      <label for="lg-pass">Password</label>
+      <input id="lg-pass" name="password" type="password" autocomplete="current-password" required>
+      <p class="form-error" id="lg-err" role="alert"></p>
+      <button class="btn primary wide" type="submit">Sign in</button>
+    </form>
+  </div>
 </main>
-<script>
-(function(){
-  var st=document.getElementById('st'),msg=document.getElementById('msg'),go=document.getElementById('go');
-  function offline(){st.className='state off';msg.textContent='The buoy server is off right now';document.getElementById('why').hidden=false}
-  function timeout(ms){var c=new AbortController();setTimeout(function(){c.abort()},ms);return c.signal}
-  // server.json gives today's address; a new tunnel name may need a little while in DNS: retry ~45 s.
-  // ngrok free shows a warning page to plain requests: the header skips it (the server allows it in CORS)
-  fetch('server.json?t='+Date.now(),{cache:'no-store',signal:timeout(8000)}).then(function(r){return r.json()}).then(function(d){
-    if(!d||!d.url)return offline();
-    if(d.since)document.getElementById('since').textContent='On since '+new Date(d.since).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'.';
-    var tries=0;
-    (function ping(){
-      tries++;
-      fetch(d.url+'/api/ping',{cache:'no-store',signal:timeout(8000),headers:/\.ngrok/.test(d.url)?{'ngrok-skip-browser-warning':'1'}:{}}).then(function(r){
-        if(!r.ok)throw 0;
-        st.className='state';msg.textContent='The buoy server is on. Opening the dashboard…';
-        go.href=d.url+'/';go.hidden=false;
-        setTimeout(function(){location.href=d.url+'/'},1200);
-      }).catch(function(){
-        if(tries<6){msg.textContent='The buoy server is on. Connecting… ('+tries+'/6)';setTimeout(ping,4000);return}
-        st.className='state off';msg.textContent='The buoy server is on, but this network cannot reach it yet';
-        go.href=d.url+'/';go.textContent='Try opening the dashboard';go.hidden=false;
-        var w=document.getElementById('why');w.hidden=false;
-        w.textContent='Some networks block the address the server uses today. Try again in a minute, use mobile data, or switch the device to the DNS server 1.1.1.1.';
-      });
-    })();
-  }).catch(offline);
-})();
-</script>
+
+<!-- App -->
+<div id="app" class="shell" hidden>
+  <nav class="rail" aria-label="Main">
+    <a class="rail-brand" href="#/"><span class="buoy-mark" aria-hidden="true"></span>Buoys</a>
+    <a class="nav-link" href="#/" data-nav="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15q3-2.5 6 0t6 0 6 0M3 19q3-2.5 6 0t6 0 6 0"/><circle cx="12" cy="8" r="3.2"/></svg><span>Overview</span></a>
+    <a class="nav-link" href="#/alerts" data-nav="alerts"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19z"/><path d="M12 10v4.5M12 17.2v.3"/></svg><span>Alerts</span><b class="count" id="nav-alerts" hidden></b></a>
+    <a class="nav-link" href="#/settings" data-nav="settings" id="nav-settings" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg><span>Settings</span></a>
+    <div class="rail-foot">
+      <span class="who"><span id="who-name"></span><span class="role" id="who-role"></span></span>
+      <button class="btn ghost small" id="sign-out" type="button">Sign out</button>
+    </div>
+  </nav>
+  <main class="main" id="view" tabindex="-1"></main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script>window.PHAO_REMOTE = true</script>
+<script src="app.js"></script>
 </body>
 </html>
